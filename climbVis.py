@@ -13,6 +13,10 @@ df = pd.read_csv("ticks.csv")
 df["Date"] = pd.to_datetime(df["Date"])
 
 # ---- STEP 0: Optional filtering ----
+totalAttempts = df["Pitches"].sum()
+totalSends = len(df[df["Lead Style"] != "Fell/Hung"]) # uses len over sum() as it is assumed a redpoint with multiple attempts is only one send
+
+sendRate = totalSends / totalAttempts
 if sendsOnly:
     df = df[df["Lead Style"] != "Fell/Hung"]
 
@@ -105,7 +109,7 @@ for i in range(pivot.shape[0]):
             plt.text(j, i, str(value), ha='center', va='center', fontsize=8, color=color)
 
 title_suffix = "(Sends Only)" if sendsOnly else "(All Attempts)"
-plt.title(f"Climbing Difficulty Over Time {title_suffix}")
+plt.title(f"Climbing Difficulty Over Time {title_suffix} | Send Rate: {sendRate*100:.1f}% | Pitches Climbed: {totalAttempts}")
 
 plt.tight_layout()
 plt.show()
